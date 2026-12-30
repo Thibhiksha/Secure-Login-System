@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Secure Login System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="dashboard-wrapper">
+        <section class="dashboard-card" aria-labelledby="dashboard-heading">
+            <header class="dashboard-top">
+                <div class="dashboard-identity">
+                    <div class="shield-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12l2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="brand-tag">Authenticated Session</span>
+                        <h1 id="dashboard-heading">Welcome, {{ username }}</h1>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('logout') }}" class="logout-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger">Log Out</button>
+                </form>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack" role="status" aria-live="polite">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="welcome-banner">
+                <h2>Security Access Granted</h2>
+                <p>
+                    Hello <strong>{{ username }}</strong>, you are signed into the protected dashboard.
+                    Your session is isolated, HTTP-only, and protected against CSRF and session fixation.
+                </p>
+                {% if created_at %}
+                    <p class="account-meta">Account Created (UTC): <span>{{ created_at }}</span></p>
+                {% endif %}
+            </div>
+
+            <div class="security-grid">
+                <article class="security-item">
+                    <h3>Bcrypt Hashing</h3>
+                    <p>Credentials are salted and hashed with Flask-Bcrypt; plaintext passwords are never stored.</p>
+                </article>
+                <article class="security-item">
+                    <h3>CSRF Protection</h3>
+                    <p>Every state-changing POST request—including login, registration, and logout—requires a valid CSRF token.</p>
+                </article>
+                <article class="security-item">
+                    <h3>SQLi Defense</h3>
+                    <p>All SQLite database operations use strictly parameterized queries to prevent SQL injection.</p>
+                </article>
+                <article class="security-item">
+                    <h3>Hardened Cookies</h3>
+                    <p>Session cookies enforce <code>HttpOnly</code>, <code>SameSite=Lax</code>, and optional HTTPS-only transmission.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
